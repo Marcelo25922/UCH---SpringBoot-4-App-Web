@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ContactGEN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Added inline CSS for login card in bottom-left corner -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Background elevator image */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            /* Changed to use gradient instead of missing elevator-bg.png */
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            /* If you have elevator-bg.png, uncomment the line below and remove the gradient above */
+            background-image: url('/images/elevator-bg.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15;
+            z-index: 0;
+        }
+        
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-gif {
+            width: 200px;
+            height: 100px;
+            object-fit: contain;
+            transform: scale(0.5);
+            transition: transform 0.05s ease;
+        }
+        
+        /* Login card positioned at bottom-left corner, smaller size */
+        .login-card {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideInLeft 0.5s ease;
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .login-logo {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 8px;
+        }
+        
+        .login-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 3px;
+        }
+        
+        .login-header p {
+            font-size: 11px;
+            color: #718096;
+            margin: 0;
+        }
+        
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 4px;
+        }
+        
+        .form-control {
+            font-size: 13px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-check {
+            font-size: 12px;
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        .btn-outline-secondary {
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        
+        .alert {
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .login-footer p {
+            font-size: 10px;
+            color: #a0aec0;
+            margin: 0;
+        }
+        
+        .mb-3 {
+            margin-bottom: 12px !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading animation overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <img src="/images/logo-animated.gif" alt="Loading" id="loadingGif" class="loading-gif">
+    </div>
+    
+    <!-- Login card now positioned at bottom-left corner -->
+    <div class="login-card" id="loginCard" style="display: none;">
+        <div class="login-header">
+            <!-- Changed from logo.png to logo.jpg to match existing file -->
+            <img src="/images/logo1.png" alt="ContactGEN Logo" class="login-logo">
+            <h2>ContactGEN</h2>
+            <p>Sistema de Gestión de Contratos</p>
+        </div>
+        
+        <!-- Changed form to use AJAX instead of traditional submit -->
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="username" class="form-label">Usuario</label>
+                <input type="text" class="form-control" id="username" name="username" required autocomplete="username" placeholder="Ingrese su usuario">
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password" placeholder="Ingrese su contraseña">
+            </div>
+            
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe">
+                <label class="form-check-label" for="rememberMe">
+                    Recordarme
+                </label>
+            </div>
+            
+            <!-- Added error message container -->
+            <div id="errorMessage" class="alert alert-danger" role="alert" style="display: none;">
+                <span id="errorText"></span>
+            </div>
+            
+            <button type="submit" class="btn btn-login w-100">Iniciar Sesión</button>
+        </form>
+        
+        <div class="login-footer">
+            <p>© 2025 Created by HARU TECHNOLOGIES</p>
+            <p>Ascensores y Montacargas Continental S.A.C.</p>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        console.log("[v0] Login page loaded");
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromLogout = urlParams.get('fromLogout') === 'true';
+        
+        window.addEventListener('load', function() {
+            const overlay = document.getElementById('loadingOverlay');
+            const gif = document.getElementById('loadingGif');
+            const loginCard = document.getElementById('loginCard');
+            
+            if (fromLogout) {
+                overlay.style.display = 'none';
+                loginCard.style.display = 'block';
+                return;
+            }
+            
+            let scale = 0.5;
+            const interval = setInterval(() => {
+                scale += 0.05;
+                gif.style.transform = `scale(${scale})`;
+                
+                if (scale >= 1.5) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        overlay.style.opacity = '0';
+                        setTimeout(() => {
+                            overlay.style.display = 'none';
+                            loginCard.style.display = 'block';
+                        }, 500);
+                    }, 300);
+                }
+            }, 50);
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log("[v0] Login form submitting via AJAX");
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Hide previous errors
+            errorMessage.style.display = 'none';
+            
+            try {
+                // Send login request via fetch
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+                
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const responseText = await response.text();
+                
+                // Check if login was successful (redirect to /)
+                if (response.redirected || responseText.includes('redirect:/')) {
+                    console.log("[v0] Login successful, showing loading animation");
+                    
+                    // Show loading animation only on success
+                    const overlay = document.getElementById('loadingOverlay');
+                    const loginCard = document.getElementById('loginCard');
+                    const gif = document.getElementById('loadingGif');
+                    
+                    loginCard.style.display = 'none';
+                    overlay.style.display = 'flex';
+                    overlay.style.opacity = '1';
+                    
+                    // Animate loading gif (1.3 seconds total)
+                    gif.style.transform = 'scale(0.5)';
+                    let scale = 0.5;
+                    const interval = setInterval(() => {
+                        scale += 0.05;
+                        gif.style.transform = `scale(${scale})`;
+                        if (scale >= 1.5) {
+                            clearInterval(interval);
+                        }
+                    }, 50);
+                    
+                    // Redirect after animation completes
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1300);
+                } else {
+                    // Login failed, show error message
+                    console.log("[v0] Login failed, showing error");
+                    errorText.textContent = 'Usuario o contraseña incorrectos';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("[v0] Login error:", error);
+                errorText.textContent = 'Error al procesar la solicitud';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

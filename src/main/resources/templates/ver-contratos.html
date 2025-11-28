@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Contratos - ContactGEN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Enhanced table container with better shadow and spacing */
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            margin: 30px auto;
+            max-width: 98%;
+        }
+        
+        /* Modern header styling with gradient background */
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+        
+        .table-header h2 {
+            color: #2d3748;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .table-header h2 i {
+            color: #667eea;
+            font-size: 32px;
+        }
+        
+        /* Animated badge with gradient */
+        .contracts-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Enhanced table styling with better borders and spacing */
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        
+        .contracts-table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .contracts-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .contracts-table thead th {
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            padding: 18px 15px;
+            border: none;
+            white-space: nowrap;
+        }
+        
+        /* Striped rows with hover effect */
+        .contracts-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .contracts-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .contracts-table tbody tr:hover {
+            background: linear-gradient(90deg, #f0f4ff 0%, #faf5ff 100%);
+            transform: scale(1.01);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .contracts-table tbody td {
+            padding: 16px 15px;
+            vertical-align: middle;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        /* Styled project ID with icon */
+        .project-id {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .project-id i {
+            font-size: 18px;
+        }
+        
+        /* Client name styling */
+        .client-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        /* Price styling with currency symbol */
+        .price-value {
+            font-weight: 700;
+            color: #10b981;
+            font-size: 15px;
+        }
+        
+        /* Enhanced badges with different colors */
+        .badge-payment {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-contado {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .badge-credito {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        
+        .badge-percentage {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Modern button with icon and hover effect */
+        .btn-detalle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-detalle:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+        
+        .btn-detalle i {
+            font-size: 16px;
+        }
+        
+        /* Styled edit button with icon and hover effect */
+        .btn-editar {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            margin-left: 8px;
+        }
+        
+        .btn-editar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.5);
+            color: white;
+        }
+        
+        .btn-editar i {
+            font-size: 16px;
+        }
+        
+        /* Enhanced empty state with animation */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 100px;
+            margin-bottom: 25px;
+            opacity: 0.4;
+            color: #667eea;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .empty-state h4 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: #718096;
+            font-size: 16px;
+        }
+        
+        /* Modal overlay and confirmation styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+            text-align: center;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-icon.warning {
+            color: #f59e0b;
+        }
+        
+        .modal-icon.success {
+            color: #10b981;
+        }
+        
+        .modal-content h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .modal-content p {
+            color: #718096;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn-modal {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modal-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-modal-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-modal-cancel {
+            background: #e5e7eb;
+            color: #4a5568;
+        }
+        
+        .btn-modal-cancel:hover {
+            background: #d1d5db;
+            transform: translateY(-2px);
+        }
+        
+        .btn-modal-ok {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-modal-ok:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5);
+        }
+        
+        /* Modal styles for detail view */
+        .modal-detail {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal-detail.active {
+            display: flex;
+        }
+        
+        .modal-detail-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 1000px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+        
+        .modal-detail-header h3 {
+            color: #2d3748;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .btn-close-modal {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-close-modal:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+        
+        .detail-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .detail-section h4 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .detail-section h4 i {
+            font-size: 24px;
+        }
+        
+        .detail-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .detail-item {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .detail-item label {
+            display: block;
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .detail-item span {
+            display: block;
+            color: #2d3748;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Responsive design for mobile */
+        @media (max-width: 1200px) {
+            .table-container {
+                padding: 25px;
+            }
+            
+            .contracts-table {
+                font-size: 12px;
+            }
+            
+            .contracts-table thead th,
+            .contracts-table tbody td {
+                padding: 12px 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .table-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .table-responsive {
+                overflow-x: auto;
+            }
+            
+            .contracts-table {
+                min-width: 1200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container-fluid">
+        <div class="table-container">
+            <!-- Enhanced header with better layout -->
+            <div class="table-header">
+                <h2>
+                    <i class="bi bi-file-earmark-text"></i>
+                    Lista de Contratos
+                </h2>
+                <span class="contracts-badge" th:text="${proyectos != null ? proyectos.size() : 0} + ' contratos'">0 contratos</span>
+            </div>
+            
+            <!-- Enhanced empty state -->
+            <div th:if="${proyectos == null or proyectos.isEmpty()}" class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h4>No hay contratos disponibles</h4>
+                <p class="text-muted">Los contratos generados aparecerán aquí</p>
+            </div>
+            
+            <!-- Enhanced table with better styling -->
+            <div th:if="${proyectos != null and !proyectos.isEmpty()}" class="table-responsive">
+                <table class="table contracts-table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-hash me-1"></i> ID Proyecto</th>
+                            <th><i class="bi bi-person me-1"></i> Cliente</th>
+                            <th><i class="bi bi-briefcase me-1"></i> Proyecto</th>
+                            <th><i class="bi bi-calendar me-1"></i> Fecha</th>
+                            <th><i class="bi bi-box me-1"></i> Capacidad</th>
+                            <th><i class="bi bi-arrows-expand me-1"></i> Ancho Cabina</th>
+                            <th><i class="bi bi-arrows-expand me-1"></i> Fondo Cabina</th>
+                            <th><i class="bi bi-door-open me-1"></i> Puerta</th>
+                            <th><i class="bi bi-currency-dollar me-1"></i> Precio Final</th>
+                            <th><i class="bi bi-credit-card me-1"></i> Modalidad</th>
+                            <th><i class="bi bi-percent me-1"></i> Pagado</th>
+                            <th><i class="bi bi-gear me-1"></i> Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="proyecto : ${proyectos}">
+                            <td>
+                                <span class="project-id">
+                                    <i class="bi bi-file-earmark-code"></i>
+                                    <span th:text="${proyecto.proyectoId}">PROJ-001</span>
+                                </span>
+                            </td>
+                            <td>
+                                <span class="client-name" th:text="${proyecto.nombreCliente}">Cliente</span>
+                            </td>
+                            <td>
+                                <span class="project-name" th:text="${proyecto.nombreProyecto != null ? proyecto.nombreProyecto : 'Sin nombre'}">Proyecto</span>
+                            </td>
+                            <td th:text="${#temporals.format(proyecto.fechaCreacion, 'dd/MM/yyyy')}">01/01/2025</td>
+                            <td>
+                                <strong th:text="${proyecto.capacidad} + ' kg'">1000 kg</strong>
+                            </td>
+                            <td th:text="${proyecto.medidaAncho} + ' mm'">1200 mm</td>
+                            <td th:text="${proyecto.medidaFondo} + ' mm'">1500 mm</td>
+                            <td th:text="${proyecto.puertaAncho} + ' x ' + ${proyecto.puertaAltura} + ' mm'">800 x 2100 mm</td>
+                            <td>
+                                <span class="price-value" th:text="'S/ ' + ${#numbers.formatDecimal(proyecto.precioFinal, 1, 2)}">S/ 50,000.00</span>
+                            </td>
+                            <td>
+                                <span class="badge-payment" 
+                                      th:classappend="${proyecto.modalidad == 'CONTADO' ? 'badge-contado' : 'badge-credito'}"
+                                      th:text="${proyecto.modalidad}">Contado</span>
+                            </td>
+                            <td>
+                                <span class="badge-percentage" th:text="${proyecto.porcentajePagos} + '%'">100%</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-detalle btn-sm"
+                                        th:onclick="'window.verDetalleContrato(\'' + ${proyecto.proyectoId} + '\', \'' + ${proyecto.nombreCliente} + '\')'">
+                                    <i class="bi bi-eye"></i>
+                                    Ver Detalle
+                                </button>
+                                <button class="btn btn-editar btn-sm"
+                                        th:onclick="'window.editarContrato(\'' + ${proyecto.proyectoId} + '\', \'' + ${proyecto.nombreCliente} + '\')'">
+                                    <i class="bi bi-pencil"></i>
+                                    Editar
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Modal for edit confirmation -->
+    <div id="modalEditarConfirmacion" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon warning">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h3>¿Confirmar Edición?</h3>
+            <p>¿Está seguro que desea editar este contrato?<br>
+            <strong id="modalClienteNombre"></strong></p>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-modal-cancel" onclick="cerrarModalEditar()">Cancelar</button>
+                <button class="btn-modal btn-modal-confirm" onclick="confirmarEdicion()">Sí, Editar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for edit success -->
+    <div id="modalEditarExito" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <h3>¡Cambios Guardados!</h3>
+            <p>Los cambios en el contrato se han guardado exitosamente.</p>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-modal-ok" onclick="cerrarModalExito()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for viewing complete project details -->
+    <div id="modalVerDetalle" class="modal-detail">
+        <div class="modal-detail-content">
+            <div class="modal-detail-header">
+                <h3><i class="bi bi-file-earmark-text"></i> Detalle Completo del Contrato</h3>
+                <button class="btn-close-modal" onclick="cerrarModalDetalle()">
+                    <i class="bi bi-x-lg"></i> Cerrar
+                </button>
+            </div>
+            
+            <div id="detalleContenido">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Removed all JavaScript since functions are now global in index.html -->
+</body>
+</html>

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContactGEN - Sistema de Contratos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Add Bootstrap Icons for detail view -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar that hides completely */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+            padding: 20px;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
+        
+        .sidebar-header {
+            color: white;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header h4 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-header p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .nav-link .icon {
+            font-size: 20px;
+        }
+        
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-footer p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 11px;
+        }
+        
+        /* Moved toggle button outside of sidebar so it stays visible when sidebar is hidden */
+        .sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            left: 270px; /* Changed from 20px to 270px to position it to the right of sidebar */
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sidebar-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Adjust toggle button position when sidebar is hidden */
+        .sidebar.hidden ~ .sidebar-toggle {
+            left: 20px; /* Move back to left when sidebar is hidden */
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+        
+        .main-content.full-width {
+            margin-left: 0;
+        }
+        
+        /* Content sections for SPA */
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .welcome-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .welcome-section h1 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-section .lead {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+        
+        .feature-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card p {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #4a5568;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .btn-secondary:hover {
+            background: #2d3748;
+            transform: translateY(-2px);
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .info-box h4 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .info-box li {
+            color: #4a5568;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        
+        /* Loading spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Styles for the detail view modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .modal-header .close-button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .modal-header .close-button:hover {
+            color: #333;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .detail-section h4 {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-section h4 i {
+            font-size: 24px;
+            color: #667eea;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .detail-item {
+            flex: 1 1 200px; /* Flex grow, shrink, basis */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-item label {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .detail-item span {
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .detail-item span.price-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #28a745; /* Green for price */
+        }
+
+        /* Styles for the edit confirmation modal */
+        .edit-confirm-modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .edit-confirm-modal-content h4 {
+            color: #333;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .edit-confirm-modal-content p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .edit-confirm-modal-content .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* Styles for the success modal */
+        .success-modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-modal-content h4 {
+            color: #28a745; /* Green */
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .success-modal-content p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        
+        .table-container {
+            margin-top: 20px;
+            overflow-x: auto; /* For smaller screens */
+        }
+
+        .contracts-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .contracts-table th, .contracts-table td {
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .contracts-table thead th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        .contracts-table tbody tr:hover {
+            background-color: #f1f3f5;
+        }
+
+        .contracts-table tbody td {
+            font-size: 14px;
+            color: #343a40;
+        }
+
+        .contracts-table .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .contracts-table .action-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            transition: background-color 0.2s ease;
+        }
+
+        .contracts-table .btn-detail {
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+        .contracts-table .btn-detail:hover {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .contracts-table .btn-edit {
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+        .contracts-table .btn-edit:hover {
+            background-color: #ffc107;
+            color: white;
+        }
+
+        .contracts-table .btn-delete {
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+        .contracts-table .btn-delete:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .no-data-message {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading overlay for logout animation with white background -->
+    <div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 9999; justify-content: center; align-items: center;">
+        <img src="/images/logo-animated.gif" alt="Loading" id="loadingGif" style="width: 200px; height: 100px; object-fit: contain; transform: scale(0.5);">
+    </div>
+    
+    <!-- Moved toggle button outside of sidebar -->
+    <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+    
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4>ContactGEN</h4>
+            <p>Sistema de Contratos</p>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" data-page="home">
+                    <span class="icon">🏠</span>
+                    <span>Inicio</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-page="crear-contrato">
+                    <span class="icon">📝</span>
+                    <span>Crear Contrato</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-page="ver-contratos">
+                    <span class="icon">📋</span>
+                    <span>Ver Contratos</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-page="configuracion">
+                    <span class="icon">⚙️</span>
+                    <span>Configuración</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/logout" id="logoutLink">
+                    <span class="icon">🚪</span>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <p>© 2025 Continental Elevators</p>
+        </div>
+    </nav>
+    
+    <main class="main-content" id="mainContent">
+        <!-- Loading spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-3">Cargando contenido...</p>
+        </div>
+        
+        <!-- Home section -->
+        <div class="content-section active" id="home-section">
+            <div class="welcome-section">
+                <h1>Bienvenido a ContactGEN</h1>
+                <p class="lead">Sistema de gestión de contratos para proyectos de ascensores</p>
+                
+                <div class="row mt-5">
+                    <div class="col-md-6">
+                        <div class="card feature-card">
+                            <div class="card-body">
+                                <h3>📝 Crear Nuevo Contrato</h3>
+                                <p>Inicia el proceso de creación de un nuevo contrato de ascensor con nuestro formulario guiado de 10 pasos.</p>
+                                <button class="btn btn-primary" data-page="crear-contrato">Comenzar</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card feature-card">
+                            <div class="card-body">
+                                <h3>📋 Ver Contratos</h3>
+                                <p>Consulta todos los contratos existentes, revisa detalles y genera documentos PDF.</p>
+                                <button class="btn btn-secondary" data-page="ver-contratos">Ver Lista</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="info-box">
+                            <h4>Características del Sistema</h4>
+                            <ul>
+                                <li>✅ Formulario guiado de 10 páginas</li>
+                                <li>✅ Generación automática de resumen</li>
+                                <li>✅ Exportación a PDF</li>
+                                <li>✅ Gestión completa de clientes y proyectos</li>
+                                <li>✅ Cálculo automático de costos e IGV</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Crear contrato section (loaded via AJAX) -->
+        <div class="content-section" id="crear-contrato-section">
+            <div id="pageNumbers"></div>
+        </div>
+        
+        <!-- Ver contratos section (loaded via AJAX) -->
+        <div class="content-section" id="ver-contratos-section"></div>
+        
+        <!-- Configuración section -->
+        <div class="content-section" id="configuracion-section">
+            <div class="welcome-section">
+                <h1>Configuración</h1>
+                <p class="lead">Ajustes del sistema</p>
+                <p>Próximamente: Configuración de usuario, preferencias y más.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals for detail view and editing confirmation -->
+    <div id="modalVerDetalle" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalle del Proyecto</h3>
+                <button class="close-button" onclick="cerrarModalDetalle()">&times;</button>
+            </div>
+            <div id="detalleContenido">
+                <!-- Project details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="modalEditarConfirmacion" class="modal">
+        <div class="edit-confirm-modal-content">
+            <h4>Confirmar Edición</h4>
+            <p>¿Desea editar el contrato del cliente <strong id="modalClienteNombre"></strong>?</p>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="cerrarModalEditar()">Cancelar</button>
+                <button class="btn btn-primary" onclick="confirmarEdicion()">Continuar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modalEditarExito" class="modal">
+        <div class="success-modal-content">
+            <h4>Edición Próximamente</h4>
+            <p>La funcionalidad de edición completa estará disponible en una futura actualización.</p>
+            <button class="btn btn-primary" onclick="cerrarModalExito()">Entendido</button>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        console.log("[v0] SPA Index loaded");
+        
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        
+        document.getElementById('logoutLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            if (confirm('¿Está seguro que desea cerrar sesión?')) {
+                console.log("[v0] Logging out...");
+                
+                const overlay = document.getElementById('loadingOverlay');
+                const gif = document.getElementById('loadingGif');
+                
+                overlay.style.display = 'flex';
+                gif.style.transform = 'scale(0.5)';
+                
+                let scale = 0.5;
+                const interval = setInterval(() => {
+                    scale += 0.05;
+                    gif.style.transform = `scale(${scale})`;
+                    if (scale >= 1.5) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            window.location.href = '/logout?fromLogout=true';
+                        }, 300);
+                    }
+                }, 50);
+            }
+        });
+        
+        toggleBtn.addEventListener('click', function() {
+            console.log("[v0] Toggle clicked");
+            sidebar.classList.toggle('hidden');
+            mainContent.classList.toggle('full-width');
+        });
+        
+        function navigateTo(pageName) {
+            console.log("[v0] Navigating to:", pageName);
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === pageName) {
+                    link.classList.add('active');
+                }
+            });
+            
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            loadingSpinner.style.display = 'block';
+            
+            if (pageName === 'home') {
+                loadingSpinner.style.display = 'none';
+                document.getElementById('home-section').classList.add('active');
+            } else if (pageName === 'crear-contrato') {
+                loadContratoForm();
+            } else if (pageName === 'ver-contratos') {
+                loadContratosList();
+            } else if (pageName === 'configuracion') {
+                loadingSpinner.style.display = 'none';
+                document.getElementById('configuracion-section').classList.add('active');
+            }
+        }
+        
+        function loadContratoForm() {
+            window.contratoNavigationInitialized = false;
+            
+            fetch('/crear-contrato')
+                .then(response => response.text())
+                .then(html => {
+                    console.log('[v0] Contrato form HTML loaded');
+                    
+                    document.getElementById('crear-contrato-section').innerHTML = html;
+                    document.getElementById('crear-contrato-section').classList.add('active');
+                    
+                    loadingSpinner.style.display = 'none';
+                    // </CHANGE>
+                    
+                    console.log('[v0] Contrato form loaded successfully - CSS-only navigation active');
+                })
+                .catch(error => {
+                    console.error('[v0] Error loading contrato form:', error);
+                    loadingSpinner.style.display = 'none';
+                    alert('Error al cargar el formulario: ' + error.message);
+                });
+        }
+        
+        function loadContratosList() {
+            console.log('[v0] Loading contratos list...');
+            
+            fetch('/api/proyectos') // Changed to fetch from API
+                .then(response => {
+                    console.log('[v0] Response status:', response.status);
+                    console.log('[v0] Response ok:', response.ok);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json(); // Expecting JSON response
+                })
+                .then(proyectos => {
+                    console.log('[v0] Projects data received:', proyectos);
+                    
+                    const section = document.getElementById('ver-contratos-section');
+                    section.innerHTML = ''; // Clear previous content
+                    
+                    if (proyectos.length === 0) {
+                        section.innerHTML = '<div class="welcome-section"><div class="no-data-message">No hay contratos registrados todavía.</div></div>';
+                    } else {
+                        let tableHtml = `
+                            <div class="table-container">
+                                <table class="contracts-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Cliente</th>
+                                            <th>Proyecto</th>
+                                            <th>Costo</th>
+                                            <th>Fecha Creación</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                        `;
+                        
+                        proyectos.forEach(p => {
+                            const fechaCreacion = p.fechaCreacion ? new Date(p.fechaCreacion).toLocaleDateString('es-ES') : 'N/A';
+                            const costoFormateado = p.pago?.precioFinal ? `$ ${p.pago.precioFinal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'N/A';
+                            
+                            tableHtml += `
+                                <tr>
+                                    <td>${p.cliente?.clienteNomApe || 'N/A'}</td>
+                                    <td>${p.cliente?.proyectoDesc || 'N/A'}</td>
+                                    <td>${costoFormateado}</td>
+                                    <td>${fechaCreacion}</td>
+                                    <td class="actions">
+                                        <button class="action-button btn-detail" onclick="verDetalleContrato('${p.proyectoId}', '${p.cliente?.clienteNomApe || 'Cliente Desconocido'}')"><i class="bi bi-eye"></i> Ver</button>
+                                        <button class="action-button btn-edit" onclick="editarContrato('${p.proyectoId}', '${p.cliente?.clienteNomApe || 'Cliente Desconocido'}')"><i class="bi bi-pencil-square"></i> Editar</button>
+                                        <button class="action-button btn-delete" onclick="eliminarContrato('${p.proyectoId}')"><i class="bi bi-trash"></i> Eliminar</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        
+                        tableHtml += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                        section.innerHTML = tableHtml;
+                    }
+                    
+                    section.classList.add('active');
+                    loadingSpinner.style.display = 'none';
+                    console.log('[v0] Contratos list loaded successfully');
+                })
+                .catch(error => {
+                    console.error('[v0] Error loading contratos list:', error);
+                    console.error('[v0] Error details:', error.message, error.stack);
+                    loadingSpinner.style.display = 'none';
+                    
+                    const errorMessage = `Error al cargar la lista de contratos: ${error.message}`;
+                    alert(errorMessage);
+                    
+                    document.getElementById('ver-contratos-section').innerHTML = `
+                        <div class="welcome-section">
+                            <h1>Error al cargar contratos</h1>
+                            <p class="lead text-danger">${error.message}</p>
+                            <button class="btn btn-primary" onclick="location.reload()">Recargar página</button>
+                        </div>
+                    `;
+                    document.getElementById('ver-contratos-section').classList.add('active');
+                });
+        }
+        
+        document.addEventListener('click', function(e) {
+            const contratoSection = document.getElementById('crear-contrato-section');
+            if (contratoSection && contratoSection.classList.contains('active')) {
+                console.log("[v0] On crear-contrato page, ignoring all clicks from global handler");
+                return;
+            }
+            
+            // Ignore clicks on form inputs within any section
+            if (e.target.matches('input, select, textarea, button:not([data-page])') && e.target.closest('form, .contrato-form')) {
+                console.log("[v0] Ignoring click on form element within form context");
+                return;
+            }
+            
+            // Allow clicks within the contrato form to be handled by its own logic
+            if (e.target.closest('.contrato-form, .final-buttons, .page-controls')) {
+                console.log("[v0] Allowing click inside contrato form");
+                return;
+            }
+            
+            // Handle navigation links with [data-page] attribute
+            const target = e.target.closest('[data-page]');
+            if (target && target.getAttribute('data-page')) {
+                e.preventDefault();
+                const pageName = target.getAttribute('data-page');
+                console.log("[v0] Navigating to:", pageName);
+                navigateTo(pageName);
+            }
+        });
+        
+        window.crearContrato = function() {
+            console.log("[v0] ===== CREAR CONTRATO FUNCTION CALLED =====");
+            
+            const clienteNomApe = document.getElementById('clienteNomApe') || document.querySelector('input[name="clienteNomApe"]');
+            console.log('[v0] Cliente NomApe input:', clienteNomApe);
+            console.log('[v0] Cliente NomApe value:', clienteNomApe ? clienteNomApe.value : 'NOT FOUND');
+            
+            if (!clienteNomApe || !clienteNomApe.value || clienteNomApe.value.trim() === '') {
+                console.error('[v0] ERROR: Nombre del cliente no proporcionado');
+                alert('Error: Debe ingresar el nombre del cliente en la Página 1 (Datos del Cliente).\n\nPor favor, regrese a la Página 1 y complete el campo "Nombre y Apellido del Cliente".');
+                return;
+            }
+            console.log('[v0] Nombre del cliente validado:', clienteNomApe.value);
+            
+            // Validate terms acceptance
+            const termsCheckbox = document.getElementById('aceptoTerminos');
+            if (!termsCheckbox || !termsCheckbox.checked) {
+                alert('Debe aceptar los términos y condiciones para crear el contrato');
+                return;
+            }
+            
+            const costoBase = document.getElementById('costoBase');
+            if (!costoBase || !costoBase.value || parseFloat(costoBase.value) <= 0) {
+                console.error('[v0] ERROR: Costo base no válido');
+                alert('Error: Debe ingresar un costo base válido mayor a cero en la página de Costos y Pagos (Página 9)');
+                return;
+            }
+            console.log('[v0] Costo base validado:', costoBase.value);
+            
+            console.log("[v0] Terms accepted, collecting form data...");
+            
+            // Collect all form data
+            const contratoData = {
+                cliente: {
+                    proyectoDesc: document.querySelector('input[name="proyectoDesc"]')?.value || '',
+                    razonSocial: document.querySelector('input[name="razonSocial"]')?.value || '',
+                    ruc: document.querySelector('input[name="ruc"]')?.value || '',
+                    clienteNomApe: document.querySelector('input[name="clienteNomApe"]')?.value || '',
+                    telefono: document.querySelector('input[name="telefono"]')?.value || '',
+                    pais: document.querySelector('input[name="pais"]')?.value || '',
+                    departamento: document.querySelector('input[name="departamento"]')?.value || '',
+                    distrito: document.querySelector('input[name="distrito"]')?.value || '',
+                    direccionProyecto: document.querySelector('input[name="direccionProyecto"]')?.value || ''
+                },
+                edificio: {
+                    uso: document.querySelector('select[name="uso"]')?.value || '',
+                    pozoAncho: parseFloat(document.querySelector('input[name="pozoAncho"]')?.value) || 0,
+                    pozoFondo: parseFloat(document.querySelector('input[name="pozoFondo"]')?.value) || 0,
+                    recorrido: parseFloat(document.querySelector('input[name="recorrido"]')?.value) || 0,
+                    sobrerecorrido: parseFloat(document.querySelector('input[name="sobrerecorrido"]')?.value) || 0,
+                    pitAltura: parseFloat(document.querySelector('input[name="pitAltura"]')?.value) || 0,
+                    dintelAltura: parseFloat(document.querySelector('input[name="dintelAltura"]')?.value) || 0,
+                    mochetaEstrIzquierda: parseFloat(document.querySelector('input[name="mochetaEstrIzquierda"]')?.value) || 0,
+                    mochetaEstrDerecha: parseFloat(document.querySelector('input[name="mochetaEstrDerecha"]')?.value) || 0
+                },
+                ascensor: {
+                    tipo: document.querySelector('select[name="tipo"]')?.value || '',
+                    modelo: document.querySelector('input[name="modelo"]')?.value || '',
+                    cantidad: parseInt(document.querySelector('input[name="cantidad"]')?.value) || 1,
+                    capacidad: document.querySelector('select[name="capacidad"]')?.value || '',
+                    numeroPisos: parseInt(document.querySelector('input[name="numeroPisos"]')?.value) || 0,
+                    tipoAcceso: document.querySelector('select[name="tipoAcceso"]')?.value || '',
+                    tipoAcabado: document.querySelector('select[name="tipoAcabado"]')?.value || '',
+                    cabinaAnchoLibre: parseInt(document.querySelector('input[name="cabinaAnchoLibre"]')?.value) || 0,
+                    cabinaFondoLibre: parseInt(document.querySelector('input[name="cabinaFondoLibre"]')?.value) || 0,
+                    cabinaAlturaLibre: parseInt(document.querySelector('input[name="cabinaAlturaLibre"]')?.value) || 0,
+                    cabinaObservaciones: document.querySelector('textarea[name="cabinaObservaciones"]')?.value || '',
+                    espejo: document.querySelector('select[name="espejo"]')?.value || '',
+                    tipoEspejo: document.querySelector('select[name="tipoEspejo"]')?.value || '',
+                    pasamano: document.querySelector('input[name="pasamano"]')?.value || '',
+                    zocalo: document.querySelector('input[name="zocalo"]')?.value || '',
+                    indicadorCabina: document.querySelector('input[name="indicadorCabina"]')?.value || '',
+                    puertaIngresoLibre1: parseInt(document.querySelector('input[name="puertaIngresoLibre1"]')?.value) || 0,
+                    puertaIngresoLibre2: parseInt(document.querySelector('input[name="puertaIngresoLibre2"]')?.value) || 0,
+                    puertaDescr1: document.querySelector('select[name="puertaDescr1"]')?.value || '',
+                    puertaDescr2: document.querySelector('select[name="puertaDescr2"]')?.value || '',
+                    puertaAlturaLibre: parseInt(document.querySelector('input[name="puertaAlturaLibre"]')?.value) || 0,
+                    cuartoMaquinas: document.querySelector('select[name="cuartoMaquinas"]')?.value || '',
+                    suspension: document.querySelector('select[name="suspension"]')?.value || '',
+                    ubicacionContrapeso: document.querySelector('select[name="ubicacionContrapeso"]')?.value || '',
+                    control: document.querySelector('input[name="control"]')?.value || '',
+                    guiaCabina: document.querySelector('input[name="guiaCabina"]')?.value || '',
+                    guiaContrapeso: document.querySelector('input[name="guiaContrapeso"]')?.value || '',
+                    seguridad: document.querySelector('input[name="seguridad"]')?.value || '',
+                    guiadores: document.querySelector('input[name="guiadores"]')?.value || '',
+                    fuerzaElectrica: document.querySelector('input[name="fuerzaElectrica"]')?.value || '',
+                    cableTraccionCabina: document.querySelector('input[name="cableTraccionCabina"]')?.value || '',
+                    tipoMotor: document.querySelector('input[name="tipoMotor"]')?.value || '',
+                    potenciaMotor: document.querySelector('input[name="potenciaMotor"]')?.value || '',
+                    velocidad: document.querySelector('select[name="velocidad"]')?.value || ''
+                },
+                pagos: {
+                    costo: parseFloat(costoBase.value),
+                    modalidad: document.querySelector('select[name="modalidad"]')?.value || '',
+                    pago1: parseFloat(document.querySelector('input[name="pago1"]')?.value) || 0,
+                    pago2: parseFloat(document.querySelector('input[name="pago2"]')?.value) || 0,
+                    pago3: parseFloat(document.querySelector('input[name="pago3"]')?.value) || 0,
+                    pago4: parseFloat(document.querySelector('input[name="pago4"]')?.value) || 0,
+                    observaciones: document.querySelector('textarea[name="observaciones"]')?.value || ''
+                },
+                descripcion: document.querySelector('textarea[name="descripcion"]')?.value || ''
+            };
+            
+            console.log("[v0] Form data collected:", contratoData);
+            
+            if (!contratoData.pagos || !contratoData.pagos.costo || contratoData.pagos.costo <= 0) {
+                console.error('[v0] ERROR: Costo no encontrado en datos recopilados');
+                alert('Error: El costo del proyecto no se pudo recopilar correctamente. Por favor, verifique que haya ingresado el costo en la página 9.');
+                return;
+            }
+            console.log('[v0] Costo en datos:', contratoData.pagos.costo);
+            
+            // Send to backend
+            console.log("[v0] Sending POST request to /api/proyecto/crear");
+            
+            fetch('/api/proyecto/crear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(contratoData)
+            })
+            .then(response => {
+                console.log("[v0] Response received:", response.status);
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`Error ${response.status}: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("[v0] Contrato created successfully:", data);
+                alert('¡Contrato creado exitosamente!');
+                navigateTo('ver-contratos');
+            })
+            .catch(error => {
+                console.error("[v0] Error creating contrato:", error);
+                alert('Error al crear el contrato: ' + error.message);
+            });
+        };
+        
+        // Global functions for "Ver Detalle", "Editar", and "Eliminar" buttons
+        window.verDetalleContrato = function(proyectoId, nombreCliente) {
+            console.log('[v0] Loading detail for project:', proyectoId);
+            
+            fetch('/api/proyecto/' + proyectoId)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error al cargar el proyecto');
+                    }
+                    return response.json();
+                })
+                .then(proyecto => {
+                    console.log('[v0] Project data loaded:', proyecto);
+                    mostrarDetalleCompleto(proyecto);
+                })
+                .catch(error => {
+                    console.error('[v0] Error loading project:', error);
+                    alert('Error al cargar los detalles del proyecto: ' + error.message);
+                });
+        };
+        
+        window.mostrarDetalleCompleto = function(proyecto) {
+            const contenido = document.getElementById('detalleContenido');
+            
+            if (!contenido) {
+                console.error('[v0] No detalleContenido element found');
+                return;
+            }
+            
+            contenido.innerHTML = `
+                <!-- Cliente Section -->
+                <div class="detail-section">
+                    <h4><i class="bi bi-person-circle"></i> Datos del Cliente</h4>
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <label>ID Proyecto</label>
+                            <span>${proyecto.proyectoId || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Nombre Cliente</label>
+                            <span>${proyecto.cliente?.clienteNomApe || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>RUC</label>
+                            <span>${proyecto.cliente?.ruc || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Razón Social</label>
+                            <span>${proyecto.cliente?.razonSocial || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Teléfono</label>
+                            <span>${proyecto.cliente?.telefono || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Dirección</label>
+                            <span>${proyecto.cliente?.direccionProyecto || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Edificio Section -->
+                <div class="detail-section">
+                    <h4><i class="bi bi-building"></i> Datos del Edificio</h4>
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <label>Uso</label>
+                            <span>${proyecto.edificio?.uso || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Pozo Ancho</label>
+                            <span>${proyecto.edificio?.pozoAncho !== undefined && proyecto.edificio?.pozoAncho !== null ? `${proyecto.edificio.pozoAncho.toFixed(2)} m` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Pozo Fondo</label>
+                            <span>${proyecto.edificio?.pozoFondo !== undefined && proyecto.edificio?.pozoFondo !== null ? `${proyecto.edificio.pozoFondo.toFixed(2)} m` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Recorrido</label>
+                            <span>${proyecto.edificio?.recorrido !== undefined && proyecto.edificio?.recorrido !== null ? `${proyecto.edificio.recorrido.toFixed(2)} m` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Sobrerrecorrido</label>
+                            <span>${proyecto.edificio?.sobrerecorrido !== undefined && proyecto.edificio?.sobrerecorrido !== null ? `${proyecto.edificio.sobrerecorrido.toFixed(2)} m` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Altura Pit</label>
+                            <span>${proyecto.edificio?.pitAltura !== undefined && proyecto.edificio?.pitAltura !== null ? `${proyecto.edificio.pitAltura.toFixed(2)} m` : 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ascensor Section -->
+                <div class="detail-section">
+                    <h4><i class="bi bi-grid-3x3"></i> Especificaciones del Ascensor</h4>
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <label>Tipo</label>
+                            <span>${proyecto.ascensor?.tipo || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Modelo</label>
+                            <span>${proyecto.ascensor?.modelo || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Cantidad</label>
+                            <span>${proyecto.ascensor?.cantidad || '1'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Capacidad</label>
+                            <span>${proyecto.ascensor?.capacidad || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Paradas</label>
+                            <span>${proyecto.ascensor?.numeroPisos || '0'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Ancho Cabina</label>
+                            <span>${proyecto.ascensor?.cabinaAnchoLibre !== undefined && proyecto.ascensor?.cabinaAnchoLibre !== null ? `${proyecto.ascensor.cabinaAnchoLibre} mm` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Fondo Cabina</label>
+                            <span>${proyecto.ascensor?.cabinaFondoLibre !== undefined && proyecto.ascensor?.cabinaFondoLibre !== null ? `${proyecto.ascensor.cabinaFondoLibre} mm` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Altura Cabina</label>
+                            <span>${proyecto.ascensor?.cabinaAlturaLibre !== undefined && proyecto.ascensor?.cabinaAlturaLibre !== null ? `${proyecto.ascensor.cabinaAlturaLibre} mm` : 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Control</label>
+                            <span>${proyecto.ascensor?.control || 'N/A'}</span>
+                        </div>
+                         <div class="detail-item">
+                            <label>Tipo Motor</label>
+                            <span>${proyecto.ascensor?.tipoMotor || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Potencia Motor</label>
+                            <span>${proyecto.ascensor?.potenciaMotor || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Velocidad</label>
+                            <span>${proyecto.ascensor?.velocidad || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pagos Section -->
+                <div class="detail-section">
+                    <h4><i class="bi bi-currency-dollar"></i> Información de Pagos</h4>
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <label>Costo Base</label>
+                            <span>$ ${proyecto.pago?.costo?.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>IGV (18%)</label>
+                            <span>$ ${proyecto.pago?.igv?.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Precio Final</label>
+                            <span class="price-value">$ ${proyecto.pago?.precioFinal?.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || 'N/A'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Modalidad</label>
+                            <span>${proyecto.pago?.modalidad || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Descripción Section -->
+                <div class="detail-section">
+                    <h4><i class="bi bi-file-text"></i> Descripción del Proyecto</h4>
+                    <div class="detail-item" style="width: 100%;">
+                        <label>Descripción</label>
+                        <span>${proyecto.descripcion || 'Sin descripción'}</span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalVerDetalle').classList.add('active');
+        };
+        
+        window.cerrarModalDetalle = function() {
+            const modal = document.getElementById('modalVerDetalle');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        };
+        
+        window.editarContrato = function(proyectoId, nombreCliente) {
+            console.log('[v0] Edit function called for:', proyectoId);
+            window.proyectoIdEditar = proyectoId;
+            window.clienteNombreEditar = nombreCliente;
+            
+            const modal = document.getElementById('modalEditarConfirmacion');
+            const clienteSpan = document.getElementById('modalClienteNombre');
+            
+            if (clienteSpan) {
+                clienteSpan.textContent = nombreCliente;
+            }
+            if (modal) {
+                modal.classList.add('active');
+            }
+        };
+        
+        window.cerrarModalEditar = function() {
+            const modal = document.getElementById('modalEditarConfirmacion');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+            window.proyectoIdEditar = null;
+            window.clienteNombreEditar = null;
+        };
+        
+        window.confirmarEdicion = function() {
+            window.cerrarModalEditar();
+            
+            console.log('[v0] Loading project for editing:', window.proyectoIdEditar);
+            
+            fetch('/api/proyecto/' + window.proyectoIdEditar)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error al cargar el proyecto');
+                    }
+                    return response.json();
+                })
+                .then(proyecto => {
+                    console.log('[v0] Project data loaded:', proyecto);
+                    // For now, just show a success message as full edit is not implemented
+                    alert('Funcionalidad de edición en desarrollo.\n\nEn la próxima versión podrá editar el contrato completo.\n\nProyecto ID: ' + window.proyectoIdEditar);
+                    window.mostrarModalExito();
+                    // In a full implementation, you would redirect or load an edit form here
+                })
+                .catch(error => {
+                    console.error('[v0] Error loading project:', error);
+                    alert('Error al cargar el proyecto para edición: ' + error.message);
+                });
+        };
+        
+        window.mostrarModalExito = function() {
+            const modal = document.getElementById('modalEditarExito');
+            if (modal) {
+                modal.classList.add('active');
+            }
+        };
+        
+        window.cerrarModalExito = function() {
+            const modal = document.getElementById('modalEditarExito');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+            // Reload to refresh the list or return to a default view
+            location.reload(); 
+        };
+
+        window.eliminarContrato = function(proyectoId) {
+            if (confirm('¿Está seguro que desea eliminar este contrato? Esta acción no se puede deshacer.')) {
+                console.log('[v0] Attempting to delete project:', proyectoId);
+                fetch('/api/proyecto/eliminar/' + proyectoId, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            throw new Error(`Error ${response.status}: ${text}`);
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('[v0] Project deleted successfully:', data);
+                    alert('Contrato eliminado exitosamente.');
+                    loadContratosList(); // Refresh the list
+                })
+                .catch(error => {
+                    console.error('[v0] Error deleting project:', error);
+                    alert('Error al eliminar el contrato: ' + error.message);
+                });
+            }
+        };
+        
+        console.log("[v0] All global functions loaded.");
+    </script>
+</body>
+</html>

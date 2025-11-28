@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Contrato - ContactGEN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* CSS-only navigation system - no JavaScript needed */
+        
+        /* Hide radio buttons */
+        input[type="radio"][name="page-nav"] {
+            display: none;
+        }
+        
+        /* Hide all pages by default */
+        .contrato-page {
+            display: none;
+        }
+        
+        /* Show page when corresponding radio is checked */
+        #page-1:checked ~ .form-container .contrato-page[data-page="1"],
+        #page-2:checked ~ .form-container .contrato-page[data-page="2"],
+        #page-3:checked ~ .form-container .contrato-page[data-page="3"],
+        #page-4:checked ~ .form-container .contrato-page[data-page="4"],
+        #page-5:checked ~ .form-container .contrato-page[data-page="5"],
+        #page-6:checked ~ .form-container .contrato-page[data-page="6"],
+        #page-7:checked ~ .form-container .contrato-page[data-page="7"],
+        #page-8:checked ~ .form-container .contrato-page[data-page="8"],
+        #page-9:checked ~ .form-container .contrato-page[data-page="9"],
+        #page-10:checked ~ .form-container .contrato-page[data-page="10"] {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Navigation controls styling */
+        .nav-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Navigation button labels */
+        .nav-btn {
+            min-width: 100px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            display: inline-block;
+            text-align: center;
+            user-select: none;
+        }
+        
+        .nav-btn:hover {
+            background: #f8f9fa;
+            border-color: #adb5bd;
+            transform: translateY(-1px);
+        }
+        
+        /* Hide all "Anterior" buttons by default */
+        .btn-prev {
+            display: none;
+        }
+        
+        /* Show appropriate "Anterior" button based on current page */
+        #page-2:checked ~ .form-container .nav-controls .btn-prev[data-target="1"],
+        #page-3:checked ~ .form-container .nav-controls .btn-prev[data-target="2"],
+        #page-4:checked ~ .form-container .nav-controls .btn-prev[data-target="3"],
+        #page-5:checked ~ .form-container .nav-controls .btn-prev[data-target="4"],
+        #page-6:checked ~ .form-container .nav-controls .btn-prev[data-target="5"],
+        #page-7:checked ~ .form-container .nav-controls .btn-prev[data-target="6"],
+        #page-8:checked ~ .form-container .nav-controls .btn-prev[data-target="7"],
+        #page-9:checked ~ .form-container .nav-controls .btn-prev[data-target="8"],
+        #page-10:checked ~ .form-container .nav-controls .btn-prev[data-target="9"] {
+            display: inline-block;
+        }
+        
+        /* Hide all "Siguiente" buttons by default */
+        .btn-next {
+            display: none;
+        }
+        
+        /* Show appropriate "Siguiente" button based on current page */
+        #page-1:checked ~ .form-container .nav-controls .btn-next[data-target="2"],
+        #page-2:checked ~ .form-container .nav-controls .btn-next[data-target="3"],
+        #page-3:checked ~ .form-container .nav-controls .btn-next[data-target="4"],
+        #page-4:checked ~ .form-container .nav-controls .btn-next[data-target="5"],
+        #page-5:checked ~ .form-container .nav-controls .btn-next[data-target="6"],
+        #page-6:checked ~ .form-container .nav-controls .btn-next[data-target="7"],
+        #page-7:checked ~ .form-container .nav-controls .btn-next[data-target="8"],
+        #page-8:checked ~ .form-container .nav-controls .btn-next[data-target="9"],
+        #page-9:checked ~ .form-container .nav-controls .btn-next[data-target="10"] {
+            display: inline-block;
+        }
+        
+        /* Page number buttons */
+        .page-numbers {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .page-number {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+            color: #495057;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 14px;
+            user-select: none;
+        }
+        
+        .page-number:hover {
+            background: #f8f9fa;
+            border-color: #adb5bd;
+        }
+        
+        /* Highlight active page number */
+        #page-1:checked ~ .form-container .nav-controls .page-number[data-page="1"],
+        #page-2:checked ~ .form-container .nav-controls .page-number[data-page="2"],
+        #page-3:checked ~ .form-container .nav-controls .page-number[data-page="3"],
+        #page-4:checked ~ .form-container .nav-controls .page-number[data-page="4"],
+        #page-5:checked ~ .form-container .nav-controls .page-number[data-page="5"],
+        #page-6:checked ~ .form-container .nav-controls .page-number[data-page="6"],
+        #page-7:checked ~ .form-container .nav-controls .page-number[data-page="7"],
+        #page-8:checked ~ .form-container .nav-controls .page-number[data-page="8"],
+        #page-9:checked ~ .form-container .nav-controls .page-number[data-page="9"],
+        #page-10:checked ~ .form-container .nav-controls .page-number[data-page="10"] {
+            background: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Final buttons */
+        .final-buttons {
+            display: none;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        #page-10:checked ~ .form-container .final-buttons {
+            display: flex;
+        }
+        
+        /* Page intro styling */
+        .page-intro {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .page-intro h4 {
+            margin: 0 0 0.5rem 0;
+        }
+        
+        .page-intro p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .feature-image {
+            width: 100%;
+            max-width: 600px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Radio buttons for CSS-only navigation (1-10) -->
+    <input type="radio" name="page-nav" id="page-1" checked>
+    <input type="radio" name="page-nav" id="page-2">
+    <input type="radio" name="page-nav" id="page-3">
+    <input type="radio" name="page-nav" id="page-4">
+    <input type="radio" name="page-nav" id="page-5">
+    <input type="radio" name="page-nav" id="page-6">
+    <input type="radio" name="page-nav" id="page-7">
+    <input type="radio" name="page-nav" id="page-8">
+    <input type="radio" name="page-nav" id="page-9">
+    <input type="radio" name="page-nav" id="page-10">
+    
+    <div class="form-container">
+        <div class="container-fluid">
+            <!-- Pages wrapper -->
+            <div class="contrato-pages-wrapper">
+                <!-- Página 1: Datos del Cliente -->
+                <div class="contrato-page" data-page="1">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>📋 Información del Cliente</h4>
+                        <p>Comencemos registrando los datos básicos del cliente y el proyecto de ascensor.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Edificio moderno" class="feature-image">
+                    
+                    <h2>Datos del Cliente</h2>
+                    <form id="form-cliente">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Descripción del Proyecto</label>
+                                <input type="text" class="form-control" name="proyectoDesc" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Razón Social</label>
+                                <input type="text" class="form-control" name="razonSocial" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">RUC</label>
+                                <input type="text" class="form-control" name="ruc" maxlength="11" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre y Apellido del Cliente</label>
+                                <input type="text" class="form-control" name="clienteNomApe" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Teléfono</label>
+                                <input type="tel" class="form-control" name="telefono" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">País</label>
+                                <input type="text" class="form-control" name="pais" value="Perú" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Departamento</label>
+                                <input type="text" class="form-control" name="departamento" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Distrito</label>
+                                <input type="text" class="form-control" name="distrito" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Dirección del Proyecto</label>
+                                <input type="text" class="form-control" name="direccionProyecto" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 2: Ascensor Parte 1 -->
+                <div class="contrato-page" data-page="2">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>🏢 Tipo de Ascensor</h4>
+                        <p>Seleccione el tipo y modelo de ascensor que mejor se adapte a las necesidades del proyecto.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Cabina de ascensor" class="feature-image">
+                    
+                    <h2>Datos del Ascensor (Parte 1)</h2>
+                    <form id="form-ascensor-1">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tipo de Ascensor</label>
+                                <select class="form-select" name="tipo" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Pasajeros">Pasajeros</option>
+                                    <option value="Carga">Carga</option>
+                                    <option value="Montacargas">Montacargas</option>
+                                    <option value="Residencial">Residencial</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Modelo</label>
+                                <input type="text" class="form-control" name="modelo" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Cantidad</label>
+                                <input type="number" class="form-control" name="cantidad" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Capacidad</label>
+                                <select class="form-select" name="capacidad" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="450 kg / 6 personas">450 kg / 6 personas</option>
+                                    <option value="630 kg / 8 personas">630 kg / 8 personas</option>
+                                    <option value="800 kg / 10 personas">800 kg / 10 personas</option>
+                                    <option value="1000 kg / 13 personas">1000 kg / 13 personas</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Velocidad</label>
+                                <select class="form-select" name="velocidad" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="1.0 m/s">1.0 m/s</option>
+                                    <option value="1.5 m/s">1.5 m/s</option>
+                                    <option value="2.0 m/s">2.0 m/s</option>
+                                    <option value="2.5 m/s">2.5 m/s</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tipo de Acabado</label>
+                                <select class="form-select" name="tipoAcabado" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Acero Inoxidable">Acero Inoxidable</option>
+                                    <option value="Espejo">Espejo</option>
+                                    <option value="Pintura">Pintura</option>
+                                    <option value="Madera">Madera</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Control</label>
+                                <input type="text" class="form-control" name="control" value="Microprocesador" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 3: Pisos y Accesos -->
+                <div class="contrato-page" data-page="3">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>🔢 Configuración de Pisos</h4>
+                        <p>Defina el número de paradas y el tipo de acceso del ascensor.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Panel de botones" class="feature-image">
+                    
+                    <h2>Pisos y Accesos</h2>
+                    <form id="form-pisos">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Número de Pisos</label>
+                                <input type="number" class="form-control" id="numeroPisos" name="numeroPisos" min="2" max="20" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tipo de Acceso</label>
+                                <select class="form-select" id="tipoAcceso" name="tipoAcceso" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="simple">Simple Acceso</option>
+                                    <option value="doble">Doble Acceso</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Added visual floor access configuration section -->
+                        <div id="pisosVisualizacion" style="display:none;" class="mt-4">
+                            <h5 class="mb-3">Configuración de Accesos por Piso</h5>
+                            <div class="alert alert-info">
+                                <small>Seleccione los accesos habilitados para cada piso. Verde = Habilitado, Rojo = Deshabilitado</small>
+                            </div>
+                            <div id="pisosContainer" class="pisos-container">
+                                <!-- Pisos will be generated dynamically here -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 4: Ascensor Parte 2 -->
+                <div class="contrato-page" data-page="4">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>⚙️ Especificaciones Técnicas</h4>
+                        <p>Configure los detalles técnicos del sistema de elevación.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Sala de máquinas" class="feature-image">
+                    
+                    <h2>Datos del Ascensor (Parte 2)</h2>
+                    <form id="form-ascensor-2">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">¿Cuarto de Máquinas?</label>
+                                <select class="form-select" name="cuartoMaquinas" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="SI">Sí</option>
+                                    <option value="NO">No (MRL)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Suspensión</label>
+                                <select class="form-select" name="suspension" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="1:1">1:1</option>
+                                    <option value="2:1">2:1</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ubicación del Contrapeso</label>
+                                <select class="form-select" name="ubicacionContrapeso" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Lateral">Lateral</option>
+                                    <option value="Posterior">Posterior</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Tipo de Motor</label>
+                                <input type="text" class="form-control" name="tipoMotor" value="Gearless" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Potencia del Motor</label>
+                                <input type="text" class="form-control" name="potenciaMotor" placeholder="Ej: 7.5 kW" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fuerza Eléctrica</label>
+                                <input type="text" class="form-control" name="fuerzaElectrica" value="380V 3F 60Hz" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 5: Edificio -->
+                <div class="contrato-page" data-page="5">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>🏗️ Características del Edificio</h4>
+                        <p>Ingrese las dimensiones y características estructurales del pozo del ascensor.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Pozo de ascensor" class="feature-image">
+                    
+                    <h2>Datos del Edificio</h2>
+                    <form id="form-edificio">
+                        <div class="mb-3">
+                            <label class="form-label">Uso del Edificio</label>
+                            <select class="form-select" name="uso" required>
+                                <option value="">Seleccione...</option>
+                                <option value="Residencial">Residencial</option>
+                                <option value="Comercial">Comercial</option>
+                                <option value="Industrial">Industrial</option>
+                                <option value="Mixto">Mixto</option>
+                            </select>
+                        </div>
+                        <h5 class="mt-4">Dimensiones del Pozo</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ancho del Pozo (m)</label>
+                                <input type="number" class="form-control" name="pozoAncho" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fondo del Pozo (m)</label>
+                                <input type="number" class="form-control" name="pozoFondo" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Recorrido (m)</label>
+                                <input type="number" class="form-control" name="recorrido" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Sobrerecorrido (m)</label>
+                                <input type="number" class="form-control" name="sobrerecorrido" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Altura del Pit (m)</label>
+                                <input type="number" class="form-control" name="pitAltura" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Altura del Dintel (m)</label>
+                                <input type="number" class="form-control" name="dintelAltura" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Mocheta Estructural Izquierda (m)</label>
+                                <input type="number" class="form-control" name="mochetaEstrIzquierda" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Mocheta Estructural Derecha (m)</label>
+                                <input type="number" class="form-control" name="mochetaEstrDerecha" step="0.01" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 6: Cabina Detallada -->
+                <div class="contrato-page" data-page="6">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>✨ Diseño de Cabina</h4>
+                        <p>Personalice los acabados y dimensiones interiores de la cabina.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Cabina de lujo" class="feature-image">
+                    
+                    <h2>Cabina Detallada</h2>
+                    <form id="form-cabina">
+                        <h5>Dimensiones de la Cabina</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Ancho Libre (mm)</label>
+                                <input type="number" class="form-control" name="cabinaAnchoLibre" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Fondo Libre (mm)</label>
+                                <input type="number" class="form-control" name="cabinaFondoLibre" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Altura Libre (mm)</label>
+                                <input type="number" class="form-control" name="cabinaAlturaLibre" value="2200" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones de la Cabina</label>
+                            <textarea class="form-control" name="cabinaObservaciones" rows="2"></textarea>
+                        </div>
+                        <h5 class="mt-4">Acabados Interiores</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">¿Incluye Espejo?</label>
+                                <select class="form-select" name="espejo" id="espejoSelect" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="SI">Sí</option>
+                                    <option value="NO">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3" id="tipoEspejoDiv" style="display:none;">
+                                <label class="form-label">Tipo de Espejo</label>
+                                <select class="form-select" name="tipoEspejo">
+                                    <option value="">Seleccione...</option>
+                                    <option value="Pared Completa">Pared Completa</option>
+                                    <option value="Parcial">Parcial</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Pasamano</label>
+                                <input type="text" class="form-control" name="pasamano" value="Acero Inoxidable" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Zócalo</label>
+                                <input type="text" class="form-control" name="zocalo" value="Acero Inoxidable" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Indicador de Cabina</label>
+                            <input type="text" class="form-control" name="indicadorCabina" value="LCD Digital" required>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 7: Puertas -->
+                <div class="contrato-page" data-page="7">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>🚪 Sistema de Puertas</h4>
+                        <p>Configure el tipo y dimensiones de las puertas de cabina y pasillo.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Puertas automáticas" class="feature-image">
+                    
+                    <h2>Puertas de Cabina y Pasillo</h2>
+                    <form id="form-puertas">
+                        <h5>Puerta Principal</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ancho Libre Puerta 1 (mm)</label>
+                                <input type="number" class="form-control" name="puertaIngresoLibre1" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Descripción Puerta 1</label>
+                                <select class="form-select" name="puertaDescr1" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Automática Telescópica">Automática Telescópica</option>
+                                    <option value="Automática Central">Automática Central</option>
+                                    <option value="Automática Lateral">Automática Lateral</option>
+                                </select>
+                            </div>
+                        </div>
+                        <h5 class="mt-4">Puerta Secundaria (Opcional)</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Ancho Libre Puerta 2 (mm)</label>
+                                <input type="number" class="form-control" name="puertaIngresoLibre2">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Descripción Puerta 2</label>
+                                <select class="form-select" name="puertaDescr2">
+                                    <option value="">Ninguna</option>
+                                    <option value="Automática Telescópica">Automática Telescópica</option>
+                                    <option value="Automática Central">Automática Central</option>
+                                    <option value="Automática Lateral">Automática Lateral</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Altura Libre de Puertas (mm)</label>
+                            <input type="number" class="form-control" name="puertaAlturaLibre" value="2000" required>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 8: Seguridad -->
+                <div class="contrato-page" data-page="8">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>🛡️ Sistemas de Seguridad</h4>
+                        <p>Revise los componentes de seguridad que cumplen con normativas internacionales.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Sistema de seguridad" class="feature-image">
+                    
+                    <h2>Sistemas de Seguridad</h2>
+                    <form id="form-seguridad">
+                        <div class="mb-3">
+                            <label class="form-label">Guías de Cabina</label>
+                            <input type="text" class="form-control" name="guiaCabina" value="T70/B" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Guías de Contrapeso</label>
+                            <input type="text" class="form-control" name="guiaContrapeso" value="T70/B" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Sistema de Seguridad</label>
+                            <input type="text" class="form-control" name="seguridad" value="Paracaídas Progresivo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Guiadores</label>
+                            <input type="text" class="form-control" name="guiadores" value="Rodillos de Poliuretano" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Cable de Tracción</label>
+                            <input type="text" class="form-control" name="cableTraccionCabina" value="8x19 Ø10mm" required>
+                        </div>
+                        <div class="alert alert-info mt-4">
+                            <h6>Información de Seguridad</h6>
+                            <p>Todos los sistemas cumplen con las normas internacionales de seguridad EN 81-20/50 y ASME A17.1.</p>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 9: Costos y Pagos -->
+                <div class="contrato-page" data-page="9">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>💰 Información Financiera</h4>
+                        <p>Defina el costo del proyecto y la modalidad de pago.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Plan de pagos" class="feature-image">
+                    
+                    <h2>Costos y Modalidad de Pago</h2>
+                    <form id="form-pagos">
+                        <div class="mb-3">
+                            <label class="form-label">Costo Base (USD)</label>
+                            <input type="number" class="form-control" name="costo" id="costoBase" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Modalidad de Pago</label>
+                            <select class="form-select" name="modalidad" id="modalidadPago" required>
+                                <option value="">Seleccione...</option>
+                                <option value="Contado">Contado (100%)</option>
+                                <option value="2 Pagos">2 Pagos (50% - 50%)</option>
+                                <option value="3 Pagos">3 Pagos (40% - 30% - 30%)</option>
+                                <option value="4 Pagos">4 Pagos (30% - 25% - 25% - 20%)</option>
+                            </select>
+                        </div>
+                        <div id="desglosePagos" style="display:none;">
+                            <h5 class="mt-4">Desglose de Pagos</h5>
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Pago 1 (%)</label>
+                                    <input type="number" class="form-control" name="pago1" step="0.01" readonly>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Pago 2 (%)</label>
+                                    <input type="number" class="form-control" name="pago2" step="0.01" readonly>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Pago 3 (%)</label>
+                                    <input type="number" class="form-control" name="pago3" step="0.01" readonly>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Pago 4 (%)</label>
+                                    <input type="number" class="form-control" name="pago4" step="0.01" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <h5>Resumen Financiero</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Subtotal:</strong> <span id="subtotalDisplay">$0.00</span></p>
+                                    <p><strong>IGV (18%):</strong> <span id="igvDisplay">$0.00</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4><strong>Total Final:</strong> <span id="totalDisplay">$0.00</span></h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-3">
+                            <label class="form-label">Observaciones</label>
+                            <textarea class="form-control" name="observaciones" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Página 10: Confirmación -->
+                <div class="contrato-page" data-page="10">
+                    <!-- Added intro section with image -->
+                    <div class="page-intro">
+                        <h4>✅ Revisión Final</h4>
+                        <p>Revise la información y confirme la creación del contrato.</p>
+                    </div>
+                    <img src="/placeholder.svg?height=200&width=600" alt="Contrato exitoso" class="feature-image">
+                    
+                    <h2>Confirmación y Trabajos Civiles</h2>
+                    <div class="alert alert-warning">
+                        <h5>Trabajos Civiles Incluidos</h5>
+                        <ul>
+                            <li>Preparación del pozo del ascensor</li>
+                            <li>Instalación de rieles guía</li>
+                            <li>Trabajos eléctricos básicos</li>
+                            <li>Pruebas y certificación</li>
+                        </ul>
+                    </div>
+                    <form id="form-confirmacion">
+                        <div class="mb-3">
+                            <label class="form-label">Descripción del Proyecto</label>
+                            <textarea class="form-control" name="descripcion" rows="3" required></textarea>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="aceptoTerminos" required>
+                            <label class="form-label" for="aceptoTerminos">
+                                Acepto los términos y condiciones del contrato
+                            </label>
+                        </div>
+                        <div class="alert alert-success">
+                            <h5>¡Listo para Crear el Contrato!</h5>
+                            <p>Al confirmar, se generará el contrato y se guardará en la base de datos.</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Simplified navigation with single buttons and page numbers -->
+            <div class="nav-controls">
+                <!-- "Anterior" buttons generated with Thymeleaf loop -->
+                <label th:each="i : ${#numbers.sequence(1, 9)}" 
+                       th:for="'page-' + ${i}" 
+                       th:attr="data-target=${i}"
+                       class="nav-btn btn-prev">
+                    ← Anterior
+                </label>
+                
+                <!-- Page number buttons generated with Thymeleaf loop -->
+                <div class="page-numbers">
+                    <label th:each="i : ${#numbers.sequence(1, 10)}" 
+                           th:for="'page-' + ${i}" 
+                           th:attr="data-page=${i}"
+                           th:text="${i}"
+                           class="page-number">
+                    </label>
+                </div>
+                
+                <!-- "Siguiente" buttons generated with Thymeleaf loop -->
+                <label th:each="i : ${#numbers.sequence(2, 10)}" 
+                       th:for="'page-' + ${i}" 
+                       th:attr="data-target=${i}"
+                       class="nav-btn btn-next">
+                    Siguiente →
+                </label>
+            </div>
+            
+            <!-- Final buttons shown only on page 10 -->
+            <div class="final-buttons">
+                <!-- Added "Crear Contrato" button to save data to database -->
+                <button type="button" class="btn btn-primary btn-lg" id="btnCrearContrato" onclick="window.crearContrato()">
+                    💾 Crear Contrato
+                </button>
+                <button type="button" class="btn btn-success btn-lg" id="btnGenerarPDF">
+                    📄 Generar Contrato PDF
+                </button>
+                <button type="button" class="btn btn-info btn-lg" id="btnGenerarResumen">
+                    📊 Generar Resumen PDF
+                </button>
+                <button type="button" class="btn btn-secondary btn-lg" onclick="window.location.href='/'">
+                    🏠 Volver a Inicio
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Added inline JavaScript to calculate prices when cost base or payment method changes -->
+    <script>
+        console.log('[v0] ===== CONTRATO.HTML SCRIPT CARGADO =====');
+        
+        window.crearContrato = async function() {
+            console.log('[v0] ===== FUNCIÓN crearContrato() LLAMADA =====');
+            console.log('[v0] Iniciando creación de contrato...');
+            
+            const aceptoTerminos = document.getElementById('aceptoTerminos');
+            console.log('[v0] Checkbox términos:', aceptoTerminos);
+            console.log('[v0] Términos aceptados:', aceptoTerminos ? aceptoTerminos.checked : 'NO ENCONTRADO');
+            
+            if (!aceptoTerminos) {
+                console.error('[v0] ERROR: No se encontró el checkbox de términos');
+                alert('Error: No se encontró el checkbox de términos y condiciones');
+                return;
+            }
+            
+            if (!aceptoTerminos.checked) {
+                console.log('[v0] Usuario no aceptó términos');
+                alert('Debe aceptar los términos y condiciones para continuar');
+                return;
+            }
+            
+            console.log('[v0] Recopilando datos...');
+            const datos = recopilarDatosFormulario();
+            console.log('[v0] Datos recopilados completos:', JSON.stringify(datos, null, 2));
+            
+            const btnCrear = document.getElementById('btnCrearContrato');
+            const originalText = btnCrear.innerHTML;
+            btnCrear.disabled = true;
+            btnCrear.innerHTML = '⏳ Creando contrato...';
+            console.log('[v0] Botón deshabilitado, mostrando estado de carga');
+            
+            try {
+                console.log('[v0] Enviando petición POST a /api/proyecto/crear');
+                console.log('[v0] Datos a enviar:', JSON.stringify(datos, null, 2));
+                
+                const response = await fetch('/api/proyecto/crear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+                
+                console.log('[v0] Respuesta recibida - Status:', response.status);
+                console.log('[v0] Respuesta recibida - OK:', response.ok);
+                
+                if (response.ok) {
+                    const resultado = await response.json();
+                    console.log('[v0] Contrato creado exitosamente:', resultado);
+                    
+                    alert('¡Contrato creado exitosamente!\n\nEl contrato ha sido guardado en la base de datos.');
+                    
+                    console.log('[v0] Redirigiendo a ver-contratos');
+                    if (window.parent && window.parent.navigateTo) {
+                        window.parent.navigateTo('ver-contratos');
+                    } else {
+                        window.location.href = '/';
+                    }
+                } else {
+                    const error = await response.text();
+                    console.error('[v0] Error del servidor:', error);
+                    alert('Error al crear el contrato:\n' + error);
+                }
+            } catch (error) {
+                console.error('[v0] Error en la petición:', error);
+                console.error('[v0] Stack trace:', error.stack);
+                alert('Error al comunicarse con el servidor:\n' + error.message);
+            } finally {
+                console.log('[v0] Restaurando estado del botón');
+                btnCrear.disabled = false;
+                btnCrear.innerHTML = originalText;
+            }
+        };
+        
+        console.log('[v0] Función window.crearContrato definida:', typeof window.crearContrato);
+        
+        function calcularPagos() {
+            const costoBase = parseFloat(document.getElementById('costoBase').value) || 0;
+            const modalidad = document.getElementById('modalidadPago').value;
+            
+            if (costoBase === 0) {
+                document.getElementById('subtotalDisplay').textContent = '$0.00';
+                document.getElementById('igvDisplay').textContent = '$0.00';
+                document.getElementById('totalDisplay').textContent = '$0.00';
+                return;
+            }
+            
+            const subtotal = costoBase;
+            const igv = subtotal * 0.18;
+            const total = subtotal + igv;
+            
+            document.getElementById('subtotalDisplay').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('igvDisplay').textContent = `$${igv.toFixed(2)}`;
+            document.getElementById('totalDisplay').textContent = `$${total.toFixed(2)}`;
+            
+            const desglosePagos = document.getElementById('desglosePagos');
+            const pago1Input = document.querySelector('input[name="pago1"]');
+            const pago2Input = document.querySelector('input[name="pago2"]');
+            const pago3Input = document.querySelector('input[name="pago3"]');
+            const pago4Input = document.querySelector('input[name="pago4"]');
+            
+            if (modalidad && modalidad !== '') {
+                desglosePagos.style.display = 'block';
+                
+                switch (modalidad) {
+                    case 'Contado':
+                        pago1Input.value = 100;
+                        pago2Input.value = 0;
+                        pago3Input.value = 0;
+                        pago4Input.value = 0;
+                        break;
+                    case '2 Pagos':
+                        pago1Input.value = 50;
+                        pago2Input.value = 50;
+                        pago3Input.value = 0;
+                        pago4Input.value = 0;
+                        break;
+                    case '3 Pagos':
+                        pago1Input.value = 40;
+                        pago2Input.value = 30;
+                        pago3Input.value = 30;
+                        pago4Input.value = 0;
+                        break;
+                    case '4 Pagos':
+                        pago1Input.value = 30;
+                        pago2Input.value = 25;
+                        pago3Input.value = 25;
+                        pago4Input.value = 20;
+                        break;
+                }
+            } else {
+                desglosePagos.style.display = 'none';
+            }
+        }
+        
+        function recopilarDatosFormulario() {
+            console.log('[v0] Recopilando datos del formulario...');
+            
+            const formCliente = document.getElementById('form-cliente');
+            const formAscensor1 = document.getElementById('form-ascensor-1');
+            const formPisos = document.getElementById('form-pisos');
+            const formAscensor2 = document.getElementById('form-ascensor-2');
+            const formEdificio = document.getElementById('form-edificio');
+            const formCabina = document.getElementById('form-cabina');
+            const formPuertas = document.getElementById('form-puertas');
+            const formSeguridad = document.getElementById('form-seguridad');
+            const formPagos = document.getElementById('form-pagos');
+            const formConfirmacion = document.getElementById('form-confirmacion');
+            
+            const clienteData = new FormData(formCliente);
+            const ascensor1Data = new FormData(formAscensor1);
+            const pisosData = new FormData(formPisos);
+            const ascensor2Data = new FormData(formAscensor2);
+            const edificioData = new FormData(formEdificio);
+            const cabinaData = new FormData(formCabina);
+            const puertasData = new FormData(formPuertas);
+            const seguridadData = new FormData(formSeguridad);
+            const pagosData = new FormData(formPagos);
+            const confirmacionData = new FormData(formConfirmacion);
+            
+            const datos = {
+                cliente: Object.fromEntries(clienteData),
+                edificio: Object.fromEntries(edificioData),
+                ascensor: {
+                    ...Object.fromEntries(ascensor1Data),
+                    ...Object.fromEntries(ascensor2Data),
+                    ...Object.fromEntries(pisosData),
+                    ...Object.fromEntries(cabinaData),
+                    ...Object.fromEntries(puertasData),
+                    ...Object.fromEntries(seguridadData)
+                },
+                pagos: Object.fromEntries(pagosData),
+                descripcion: confirmacionData.get('descripcion')
+            };
+            
+            console.log('[v0] Datos recopilados:', datos);
+            return datos;
+        }
+        
+        (function initializeContratoForm() {
+            console.log('[v0] ===== INICIALIZACIÓN INMEDIATA =====');
+            
+            setTimeout(function() {
+                console.log('[v0] Registrando event listeners...');
+                
+                const costoBase = document.getElementById('costoBase');
+                const modalidadPago = document.getElementById('modalidadPago');
+                
+                if (costoBase) {
+                    console.log('[v0] Elemento costoBase encontrado, agregando listener');
+                    costoBase.addEventListener('input', calcularPagos);
+                } else {
+                    console.warn('[v0] Elemento costoBase NO encontrado');
+                }
+                
+                if (modalidadPago) {
+                    console.log('[v0] Elemento modalidadPago encontrado, agregando listener');
+                    modalidadPago.addEventListener('change', calcularPagos);
+                } else {
+                    console.warn('[v0] Elemento modalidadPago NO encontrado');
+                }
+                
+                const btnCrearContrato = document.getElementById('btnCrearContrato');
+                console.log('[v0] Buscando botón btnCrearContrato...');
+                console.log('[v0] Botón encontrado:', btnCrearContrato);
+                
+                if (btnCrearContrato) {
+                    console.log('[v0] Botón btnCrearContrato encontrado, agregando listener');
+                    btnCrearContrato.addEventListener('click', function(e) {
+                        console.log('[v0] ===== CLICK EN BOTÓN DETECTADO (via addEventListener) =====');
+                        e.preventDefault();
+                        e.stopPropagation();
+                        window.crearContrato();
+                    });
+                    console.log('[v0] Event listener agregado exitosamente');
+                } else {
+                    console.error('[v0] ERROR: Botón btnCrearContrato NO encontrado');
+                }
+                
+                console.log('[v0] ===== INICIALIZACIÓN COMPLETA =====');
+            }, 100);
+        })();
+        
+        console.log('[v0] ===== FIN DEL SCRIPT =====');
+    </script>
+</body>
+</html>
